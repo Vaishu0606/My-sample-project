@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting Eligibility Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5b6ee8, #9b59b6);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        .form {
+            padding: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+
+        .gender-options {
+            display: flex;
+            gap: 12px;
+        }
+
+        .gender-options label {
+            flex: 1;
+            text-align: center;
+            padding: 11px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .gender-options input {
+            display: none;
+        }
+
+        .gender-options label:hover {
+            border-color: #667eea;
+        }
+
+        .gender-options input:checked + span {
+            color: white;
+        }
+
+        .gender-options label:has(input:checked) {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            color: white;
+            transform: scale(1.03);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            display: none;
+            animation: pop 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result.eligible {
+            display: block;
+            background: linear-gradient(135deg, #d4fc79, #96e6a1);
+            color: #1a5c2a;
+        }
+
+        .result.not-eligible {
+            display: block;
+            background: linear-gradient(135deg, #fbc2eb, #f78ca0);
+            color: #7a1f3d;
+        }
+
+        /* ---------- Favourite Movie section ---------- */
+
+        .movie-section {
+            display: none;
+            padding: 0 30px 30px;
+            animation: slideUp 0.6s ease;
+        }
+
+        .movie-section.visible {
+            display: block;
+        }
+
+        .movie-divider {
+            height: 1px;
+            margin-bottom: 24px;
+            background: linear-gradient(90deg, transparent, #d9def5, transparent);
+        }
+
+        .movie-section h2 {
+            font-size: 20px;
+            color: #333;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .movie-subtitle {
+            font-size: 13px;
+            color: #888;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 34px;
+            height: 34px;
+            margin: 0 auto 10px;
+            border: 4px solid rgba(102, 126, 234, 0.15);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .movie-error {
+            display: none;
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fbc2eb, #f78ca0);
+            color: #7a1f3d;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: pre-line;
+            overflow-wrap: break-word;
+            animation: pop 0.4s ease;
+        }
+
+        .movie-error.show {
+            display: block;
+        }
+
+        .movie-card {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f4f6ff, #fbf5ff);
+            border: 2px solid #e4e7fb;
+            animation: pop 0.4s ease;
+        }
+
+        .movie-card.show {
+            display: block;
+        }
+
+        .movie-top {
+            display: flex;
+            gap: 16px;
+        }
+
+        .poster-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
+        }
+
+        .movie-headline {
+            min-width: 0;
+        }
+
+        .movie-headline h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 4px;
+            overflow-wrap: break-word;
+        }
+
+        .movie-tagline {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .genre-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            background: rgba(102, 126, 234, 0.12);
+            color: #4a56c7;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .movie-meta {
+            margin-top: 14px;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.7;
+        }
+
+        .movie-meta strong {
+            color: #333;
+        }
+
+        .movie-overview {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .why-box {
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: rgba(102, 126, 234, 0.08);
+            border-left: 3px solid #667eea;
+            border-radius: 10px;
+        }
+
+        .why-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #4a56c7;
+            margin-bottom: 4px;
+        }
+
+        .why-text {
+            font-size: 13.5px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 380px) {
+            .movie-top {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .genre-chips {
+                justify-content: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗳️ Voting Eligibility Checker</h1>
+            <p>Enter your details to check if you can vote</p>
+        </div>
+
+        <form class="form" id="voteForm">
+            <div class="input-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Enter your name" required>
+            </div>
+
+            <div class="input-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" placeholder="Enter your age" min="1" max="120" required>
+            </div>
+
+            <div class="input-group">
+                <label>Gender</label>
+                <div class="gender-options">
+                    <label><input type="radio" name="gender" value="Male" required><span>Male</span></label>
+                    <label><input type="radio" name="gender" value="Female"><span>Female</span></label>
+                    <label><input type="radio" name="gender" value="Other"><span>Other</span></label>
+                </div>
+            </div>
+
+            <button type="submit">Check Eligibility</button>
+
+            <div class="result" id="result"></div>
+        </form>
+
+        <section class="movie-section" id="movieSection" aria-hidden="true">
+            <div class="movie-divider"></div>
+            <h2>🎬 What is your favourite movie?</h2>
+            <p class="movie-subtitle">Type a movie name and get its details instantly</p>
+
+            <form id="movieForm">
+                <div class="input-group">
+                    <label for="movieInput">Movie Name</label>
+                    <input type="text" id="movieInput" placeholder="e.g. Inception" autocomplete="off">
+                </div>
+                <button type="submit" id="movieBtn">Get Movie Summary</button>
+            </form>
+
+            <div class="loader" id="movieLoader" role="status">
+                <div class="spinner"></div>
+                Fetching movie details…
+            </div>
+
+            <div class="movie-error" id="movieError" aria-live="polite"></div>
+            <div class="movie-card" id="movieCard" aria-live="polite"></div>
+        </section>
+    </div>
+
+    <script>
+        document.getElementById('voteForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const age = parseInt(document.getElementById('age').value);
+            const result = document.getElementById('result');
+
+            if (age >= 18) {
+                result.className = 'result eligible';
+                result.textContent = `✅ ${name}, you are ${age} — you CAN vote!`;
+            } else {
+                const yearsLeft = 18 - age;
+                result.className = 'result not-eligible';
+                result.textContent = `❌ Sorry ${name}, you cannot vote yet. Come back in ${yearsLeft} year${yearsLeft > 1 ? 's' : ''}!`;
+            }
+        });
+    </script>
+
+    <script>
+        (function () {
+            const voteForm = document.getElementById('voteForm');
+            const movieSection = document.getElementById('movieSection');
+
+            // Reveal the movie section once the eligibility check is done
+            voteForm.addEventListener('submit', function () {
+                if (movieSection.classList.contains('visible')) return;
+                movieSection.classList.add('visible');
+                movieSection.setAttribute('aria-hidden', 'false');
+                setTimeout(function () {
+                    movieSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 200);
+            });
+
+            const movieForm = document.getElementById('movieForm');
+            const movieInput = document.getElementById('movieInput');
+            const movieBtn = document.getElementById('movieBtn');
+            const loader = document.getElementById('movieLoader');
+            const errorBox = document.getElementById('movieError');
+            const card = document.getElementById('movieCard');
+
+            // When the page is served by the backend itself (port 3000), use a relative URL.
+            // If the page is opened from anywhere else (Live Server, another port, file://),
+            // call the backend directly so the request always reaches POST /api/movie.
+            const MOVIE_API_URL = window.location.port === '3000'
+                ? '/api/movie'
+                : 'http://localhost:3000/api/movie';
+
+            function el(tag, className, text) {
+                const node = document.createElement(tag);
+                if (className) node.className = className;
+                if (text !== undefined && text !== null) node.textContent = text;
+                return node;
+            }
+
+            function setLoading(isLoading) {
+                loader.classList.toggle('active', isLoading);
+                movieBtn.disabled = isLoading;
+                movieBtn.textContent = isLoading ? 'Fetching…' : 'Get Movie Summary';
+            }
+
+            function hideResults() {
+                errorBox.textContent = '';
+                errorBox.classList.remove('show');
+                card.classList.remove('show');
+                while (card.firstChild) card.removeChild(card.firstChild);
+            }
+
+            function showError(message) {
+                hideResults();
+                errorBox.textContent = message;
+                errorBox.classList.add('show');
+            }
+
+            function metaRow(label, value) {
+                const p = el('p');
+                p.appendChild(el('strong', null, label));
+                p.appendChild(document.createTextNode(` ${value}`));
+                return p;
+            }
+
+            function renderMovie(movie) {
+                hideResults();
+
+                const top = el('div', 'movie-top');
+                top.appendChild(el('div', 'poster-badge', '🎬'));
+
+                const headline = el('div', 'movie-headline');
+                headline.appendChild(el('h3', null, movie.title || 'Unknown title'));
+
+                const bits = [];
+                if (movie.releaseYear) bits.push(`📅 ${movie.releaseYear}`);
+                if (movie.rating) bits.push(`⭐ ${movie.rating}`);
+                headline.appendChild(el('p', 'movie-tagline', bits.join('   ') || '📅 Release year unknown'));
+
+                const chips = el('div', 'genre-chips');
+                if (Array.isArray(movie.genre) && movie.genre.length) {
+                    movie.genre.forEach(function (g) { chips.appendChild(el('span', 'chip', g)); });
+                } else {
+                    chips.appendChild(el('span', 'chip', '🎭 Genre unavailable'));
+                }
+                headline.appendChild(chips);
+
+                top.appendChild(headline);
+                card.appendChild(top);
+
+                const meta = el('div', 'movie-meta');
+                meta.appendChild(metaRow('🎥 Director:', movie.director || 'Not available'));
+                const actors = Array.isArray(movie.mainActors) && movie.mainActors.length
+                    ? movie.mainActors.join(', ')
+                    : null;
+                meta.appendChild(metaRow('🌟 Starring:', actors || 'Not available'));
+                card.appendChild(meta);
+
+                card.appendChild(el('p', 'movie-overview',
+                    `📝 ${movie.summary || 'No summary available for this movie.'}`));
+
+                if (movie.whyYouMightLikeIt) {
+                    const why = el('div', 'why-box');
+                    why.appendChild(el('p', 'why-title', '💡 Why you might like it'));
+                    why.appendChild(el('p', 'why-text', movie.whyYouMightLikeIt));
+                    card.appendChild(why);
+                }
+
+                card.classList.add('show');
+            }
+
+            function serverHint() {
+                return window.location.protocol === 'file:'
+                    ? 'Movie lookup needs the bundled server. Run "node server.js" and open http://localhost:3000.'
+                    : 'Movie service not found. Make sure "node server.js" is running.';
+            }
+
+            movieForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const title = movieInput.value.trim();
+                if (!title) {
+                    showError('Please enter a movie name first.');
+                    return;
+                }
+
+                hideResults();
+                setLoading(true);
+
+                try {
+                    const response = await fetch(MOVIE_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ movie: title })
+                    });
+                    let data = null;
+                    try { data = await response.json(); } catch (err) { data = null; }
+
+                    if (response.ok && data) {
+                        renderMovie(data);
+                    } else if (data && data.error) {
+                        // Show the REAL error reported by the backend
+                        showError(data.detail
+                            ? `Movie request failed:\n${data.detail}`
+                            : data.error);
+                    } else if (response.status === 404) {
+                        showError(serverHint());
+                    } else {
+                        showError(`Movie request failed:\nHTTP ${response.status} ${response.statusText || ''}`.trim());
+                    }
+                } catch (err) {
+                    showError(window.location.protocol === 'file:'
+                        ? serverHint()
+                        : `Network error while contacting the movie service:\n${err.message}`);
+                } finally {
+                    setLoading(false);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
